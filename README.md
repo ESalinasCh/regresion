@@ -81,7 +81,7 @@ Una empresa de vivienda con sede en EE. UU. llamada Surprise Housing ha decidido
 ### Objetivo Comercial
 
 Modelar el precio de las casas con las variables independientes disponibles, determinar qué variables son más significativas para explicar el precio, y encontrar el valor óptimo de lambda para Ridge y Lasso, de modo que la gerencia pueda entender la dinámica de precios del nuevo mercado y ajustar su estrategia de inversión.
----
+
 
 ### Preparación de Datos:
 
