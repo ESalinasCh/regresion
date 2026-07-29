@@ -107,29 +107,36 @@ Modelar el precio de las casas con las variables independientes disponibles, det
 
 ### Conclusiones
 
-Los tres modelos regularizados obtuvieron un desempeño muy similar sobre el conjunto de prueba, con Lasso y ElasticNet levemente superiores a Ridge en R² de prueba. Esto sugiere que, tras el filtrado de variables por VIF, la multicolinealidad remanente era baja y que la penalización L1 (que además permite selección automática de variables) aporta una ligera ventaja de generalización sin sacrificar interpretabilidad.
+Los tres modelos regularizados obtuvieron un desempeño sumamente equilibrado y consistente sobre el conjunto de prueba. El modelo ElasticNet obtuvo el menor error general absoluto medido en dólares (RMSE de $42,088 USD y MAE de $29,129 USD), logrando explicar aproximadamente el 69.8% de la variabilidad del precio en nuevas viviendas ($R^2$ Test de 0.6988). El bajo gap de overfitting (~0.04) indica una excelente estabilidad y generalización de los coeficientes seleccionados tras filtrar la colinealidad con RFE y VIF.
 
-#### Regresión Ridge (según PyCaret / scikit-learn)
-* **Valor Óptimo de Lambda:** 20
-* **R2 Score Train:** 0.84
-* **R2 Test Score:** 0.81
-* **RMSE Test:** 0.17
+#### Regresión Ridge (Scikit-Learn Pipeline)
+* **Valor Óptimo de Alpha (Lambda):** 34.5510
+* **R2 Score Train:** 0.7416
+* **R2 Test Score:** 0.6987
+* **RMSE Test (Log / USD):** 0.2175 / $42,227.08
+* **MAE Test (USD):** $29,174.81
+* **MAPE (%)**: 17.27%
 
-#### Regresión Lasso (según PyCaret / scikit-learn)
-* **Valor Óptimo de Lambda:** 0.005
-* **R2 Score Train:** 0.84
-* **R2 Test Score:** 0.81
-* **RMSE Test:** 0.17
+#### Regresión Lasso (Scikit-Learn Pipeline)
+* **Valor Óptimo de Alpha (Lambda):** 0.00066
+* **R2 Score Train:** 0.7419
+* **R2 Test Score:** 0.6972
+* **RMSE Test (Log / USD):** 0.2181 / $42,362.90
+* **MAE Test (USD):** $29,221.17
+* **MAPE (%)**: 17.31%
 
-#### Regresión ElasticNet (según PyCaret / scikit-learn)
-* **Valor Óptimo de Lambda:** 0.01 (l1_ratio = 0.5)
-* **R2 Score Train:** 0.84
-* **R2 Test Score:** 0.81
-* **RMSE Test:** 0.17
+#### Regresión ElasticNet (Scikit-Learn Pipeline)
+* **Valor Óptimo de Alpha (Lambda):** 0.0127 (l1_ratio = 0.1)
+* **R2 Score Train:** 0.7416
+* **R2 Test Score:** 0.6988
+* **RMSE Test (Log / USD):** 0.2175 / $42,088.08
+* **MAE Test (USD):** $29,129.73
+* **MAPE (%)**: 17.27%
 
 #### Las Variables Más Significativas Son:
-* `GrLivArea` (área habitable sobre el nivel del suelo) — relación positiva con el precio
-* `HouseAge` (antigüedad de la casa) — relación negativa con el precio
-* `RemodAge` (años desde la última remodelación) — relación negativa
-* `1stFlrSF` (área del primer piso) — relación positiva
-* `BsmtFullBath` (baños completos en el sótano) — relación positiva
+* `GrLivArea` (área habitable sobre el nivel del suelo) — relación positiva con el precio.
+* `HouseAge` (antigüedad de la casa) — relación negativa con el precio.
+* `RemodAge` (años desde la última remodelación) — relación negativa con el precio.
+* `TotalSF` (superficie total construida combinada) — relación positiva con el precio.
+* `OverallQual` (calidad general de materiales y acabados) — relación positiva con el precio.
+
