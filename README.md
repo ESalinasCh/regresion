@@ -14,10 +14,9 @@
   - [Preparación de Datos:](#preparación-de-datos)
   - [Construcción y Evaluación del Modelo](#construcción-y-evaluación-del-modelo)
   - [Conclusiones](#conclusiones)
-    - [Regresión Ridge](#regresión-ridge)
-    - [Regresión Lasso](#regresión-lasso)
-    - [Regresión ElasticNet](#regresión-lasso)
-    - [Las Variables Más Significativas Son:](#las-variables-más-significativas-son)
+    - [Notebook: Regresión Avanzada con PyCaret](#notebook-regresión-avanzada-con-pycaret)
+    - [Notebook: PyCaret Only](#notebook-pycaret-only)
+    - [Variables con Mayor Contribución](#variables-con-mayor-contribución)
 
 ## Introducción
 
@@ -29,7 +28,9 @@ Este proyecto aborda un problema de regresión avanzada sobre un dataset de vent
 * Ingeniería de características (feature engineering)
 * Análisis exploratorio de datos (univariable, bivariable y multivariable)
 * Selección de variables mediante RFE (Recursive Feature Elimination) y VIF (Factor de Inflación de Varianza)
-* Regresión Lineal, Ridge, Lasso y ElasticNet (comparadas con PyCaret y scikit-learn)
+* Regresión Lineal, Ridge, Lasso y ElasticNet en dos flujos:
+  * Pipeline avanzado con scikit-learn + GridSearchCV
+  * Flujo PyCaret-only con compare_models, create_model y tune_model
 * Análisis de residuos
 
 ### Tecnologías
@@ -67,11 +68,32 @@ git clone <GITHUB_REPO_URL>
 pip install pandas numpy matplotlib seaborn scikit-learn statsmodels pycaret
 ```
 
-4. Abra el archivo notebook **MFSDv1p2_Regresion_Avanzada_con_PyCaret.ipynb** en Anaconda.
+4. Abra y ejecute el notebook avanzado:
 
 ```
-jupyter notebook MFSDv1p2_Regresion_Avanzada_con_PyCaret.ipynb
+jupyter notebook "MFSDv1p2_Regresion Avanzada con PyCaret.ipynb"
 ```
+
+5. Si desea replicar el flujo exclusivo con PyCaret, ejecute también:
+
+```
+jupyter notebook MFSDv1p2_Regresion_PyCaret_Only.ipynb
+```
+
+### Uso con Google Colab
+
+También puede ejecutar este proyecto en Google Colab sin instalar Anaconda localmente.
+
+1. Abra Google Colab: https://colab.research.google.com/
+
+2. Suba uno de los notebooks del proyecto:
+
+* `MFSDv1p2_Regresion Avanzada con PyCaret.ipynb`
+* `MFSDv1p2_Regresion_PyCaret_Only.ipynb`
+
+3. Ejecute las celdas del notebook en orden.
+
+4. La instalación de dependencias y la preparación del dataset ya están contempladas dentro de los notebooks (incluyendo la creación de `_data` y la descarga/carga de `dataset.csv`), por lo que no es necesario duplicar esos pasos manualmente.
 
 
 ## Declaración del Problema
@@ -98,45 +120,44 @@ Modelar el precio de las casas con las variables independientes disponibles, det
 1. División de datos de entrenamiento y prueba (70/30).
 2. Escalado de Características - StandardScaler.
 3. Ingeniería y Selección de Características usando RFE (40 variables) y refinamiento por Factor de Inflación de Varianza (VIF < 10).
-4. Regresión Lineal usando PyCaret.
-5. Modelos de Regularización Ridge, Lasso y ElasticNet, con optimización de hiperparámetros mediante `GridSearchCV`.
-6. Análisis de Residuos (homocedasticidad, normalidad, estadístico de Durbin-Watson).
-7. Evaluación y Valoración del Modelo (R² y RMSE sobre el conjunto de prueba).
+4. Flujo 1 - Notebook avanzado: entrenamiento de Ridge, Lasso y ElasticNet en pipeline de scikit-learn con búsqueda de hiperparámetros vía `GridSearchCV`.
+5. Flujo 2 - Notebook PyCaret-only: comparación y ajuste con `compare_models`, `create_model`, `tune_model` y `predict_model`.
+6. Análisis de Residuos (homocedasticidad, normalidad y estadístico de Durbin-Watson).
+7. Evaluación y Valoración del Modelo (R², RMSE, MAE y MAPE sobre prueba).
 8. Predicción sobre casos de prueba.
-9. Conclusión y Análisis Final.
+9. Conclusión y análisis final por cada notebook.
 
 ### Conclusiones
 
-Los tres modelos regularizados obtuvieron un desempeño sumamente equilibrado y consistente sobre el conjunto de prueba. El modelo ElasticNet obtuvo el menor error general absoluto medido en dólares (RMSE de $42,088 USD y MAE de $29,129 USD), logrando explicar aproximadamente el 69.8% de la variabilidad del precio en nuevas viviendas ($R^2$ Test de 0.6988). El bajo gap de overfitting (~0.04) indica una excelente estabilidad y generalización de los coeficientes seleccionados tras filtrar la colinealidad con RFE y VIF.
+Los resultados mostraron diferencias importantes entre ambos notebooks, aun usando el mismo objetivo de negocio.
 
-#### Regresión Ridge (Scikit-Learn Pipeline)
-* **Valor Óptimo de Alpha (Lambda):** 34.5510
-* **R2 Score Train:** 0.7416
-* **R2 Test Score:** 0.6987
-* **RMSE Test (Log / USD):** 0.2175 / $42,227.08
-* **MAE Test (USD):** $29,174.81
-* **MAPE (%)**: 17.27%
+#### Notebook: Regresión Avanzada con PyCaret
 
-#### Regresión Lasso (Scikit-Learn Pipeline)
-* **Valor Óptimo de Alpha (Lambda):** 0.00066
-* **R2 Score Train:** 0.7419
-* **R2 Test Score:** 0.6972
-* **RMSE Test (Log / USD):** 0.2181 / $42,362.90
-* **MAE Test (USD):** $29,221.17
-* **MAPE (%)**: 17.31%
+En la ejecución más reciente de `MFSDv1p2_Regresion Avanzada con PyCaret.ipynb`:
 
-#### Regresión ElasticNet (Scikit-Learn Pipeline)
-* **Valor Óptimo de Alpha (Lambda):** 0.0127 (l1_ratio = 0.1)
-* **R2 Score Train:** 0.7416
-* **R2 Test Score:** 0.6988
-* **RMSE Test (Log / USD):** 0.2175 / $42,088.08
-* **MAE Test (USD):** $29,129.73
-* **MAPE (%)**: 17.27%
+* **Ridge Regression** fue el mejor modelo general, con **R² = 0.87**, **RMSE = 23,595.99 USD** y **MAPE = 9.87%**.
+* **Lasso Regression** obtuvo desempeño muy cercano a Ridge, con **R² = 0.87**, **RMSE = 23,701.31 USD** y **MAPE = 9.85%**.
+* **ElasticNet Regression** también fue competitivo, con **R² = 0.87**, **RMSE = 23,700.39 USD** y **MAPE = 9.85%**.
+* El diagnóstico de residuos fue consistente (Durbin-Watson = **1.931**, cercano a 2.0).
 
-#### Las Variables Más Significativas Son:
-* `GrLivArea` (área habitable sobre el nivel del suelo) — relación positiva con el precio.
-* `HouseAge` (antigüedad de la casa) — relación negativa con el precio.
-* `RemodAge` (años desde la última remodelación) — relación negativa con el precio.
-* `TotalSF` (superficie total construida combinada) — relación positiva con el precio.
-* `OverallQual` (calidad general de materiales y acabados) — relación positiva con el precio.
+#### Notebook: PyCaret Only
+
+En la ejecución más reciente de `MFSDv1p2_Regresion_PyCaret_Only.ipynb`:
+
+* **Ridge Regression** fue el modelo más robusto, con **R² = 0.87**, **RMSE = 23,582.72 USD**, **MAE = 16,241.34 USD** y **MAPE = 9.90%**.
+* **Lasso Regression** presentó caída importante de desempeño, con **R² ≈ 0.00**, **RMSE = 72,644.92 USD**, **MAE = 52,973.24 USD** y **MAPE = 32.17%**.
+* **ElasticNet Regression** mejoró frente a Lasso pero quedó por debajo de Ridge, con **R² = 0.54**, **RMSE = 50,378.70 USD**, **MAE = 34,458.05 USD** y **MAPE = 20.58%**.
+* El diagnóstico de residuos también reportó Durbin-Watson = **1.931**.
+
+#### Variables con Mayor Contribución
+
+En ambos análisis, las variables con mayor peso fueron principalmente:
+
+* `2ndFlrSF` y `1stFlrSF` (área de segundo y primer piso).
+* `OverallQual` (calidad general de la vivienda).
+* `TotalBsmtSF` (área del sótano).
+* `HouseAge` (antigüedad de la vivienda, con efecto inverso).
+* `OverallCond` y `HasGarage` (condición general y presencia de garaje).
+
+**Recomendación de negocio:** priorizar evaluación de inmuebles por calidad constructiva, superficie habitable y antigüedad. Para la última corrida, **Ridge** es el modelo más recomendable para apoyar decisiones de inversión.
 
